@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang= 'en'>
+  <head>
+    <meta charset="UTF -" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title> HackerHouse Goa - Card & Frame Generator</title>
+    <style>
+      {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: 'Segeoe UI', tahoma, geneva, verdana,sans-serif;
+
+      }
+      body {
+        background-color: #0b6839;
+        color: #00ffff;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+
+      }
+      .app-container{
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2rem;
+        width: 100%;
+        max-width: 1000px;
+        background: #1e293b;
+        padding: 2rem;
+        border-radius: 16px;
+        box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5);
+
+      }
+      .controls {
+        flex: 1;
+        min-width: 280px;
+        display: flex;
+        flex-direction: column;
+        gap: 1.2rem;
+      }
+      .controls h2 {
+        color: #ff0080;
+        font-size: 1.5rem;
+
+      }
+      .controls p {
+        color: #fee101;
+        font-size: 0.9rem;
+      }
+      .form-group{
+        display: flex;
+        flex-direction: column;
+        gap:  0.4rem;
+      
+      }
+      .form-group label{
+        font-size: 0.85rem;
+        color: #00ffff;
+        font-weight: 600;
+      }
+      input, select{
+        padding: 0,6rem 0.8rem;
+        background: #0f172a;
+        border: 1px solid #33415;
+        border-radius: 8px;
+        color: #fff;
+        font-size: 0.95rem;
+
+      }
+      input:focus, select:focus{
+        outline: none;
+        border-color: #38bdf8;
+      }
+      .btn-group{
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+        margin-top: 1rem;
+
+      }
+      .btn{
+        padding: 0.8rem;
+        border: none;
+        border-radius: 8px;
+        color: #ffff;
+        font-weight: bold;
+        font-size: 0.95rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition: transform 0.1s ease, opacity 0.2s ease;
+        text-decoration: none;
+      }
+      .btn:hover {
+        opacity: 0.9;
+        transform: translateY(-1px);
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      
+      }
+      .btn-native-share{
+        background: linear-gradient(135deg, #8b5cf6, #ec4899);
+      }
+
+      .btn-x {
+        background-color: #000000;
+        border: 1px solid #334155;
+
+      }
+      .btn-secondary{
+        background-color: #fee101;
+
+      }
+      
+      .toast{
+        font-size: 0.85rem;
+        color: #4ade80;
+        text-align: center;
+        min-height: 1.2rem;
+      }
+      .preview-area {
+        flex: 1;
+        min-width: 300px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #0f172a;
+        padding: 1rem;
+        border-radius: 12px;
+        border: 1px dashed #334155;
+      }
+      canvas {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+        
+      }
+    </style>
+   </head>
+   <body>
+    <div class='dappa'>
+      <!-- Sidebar / Input Controls -->
+      <div class='controls'>
+        <h2> 🌴HackerHouse Goa 2026 </h2>
+        <p>Create your custom badge or social media frame.</p>
+        <div class='group'>
+          <label for='Thodra'> Template Mode:</label>
+          <select id='Thodra'>
+            <option value='naaisangili'>Event Badge / ID Card (Vertical)</option>
+            <option value='Thongu'>Social Media Frame (Square)</option>
+      
+          </select>
+        </div>
+        <div class='group'>
+          <label for="photoINput">Upload Photo:</label>
+          <input type='file' id='photoINput' accept='image/*' />
+        </div>
+        <div class='form-group'>
+          <label for='peru'>Attendee Name:</label>
+          <input type='text' id='peru' placeholder='e.g. Rajiil Asad' value=""/>
+      
+        </div>
+        <div class='form-group'>
+          <label for='uruttu'>Role / Designation:</label>
+          <input type='text' id='uruttu' placeholder='e.g. Speaker / AI Engineer' value='';
+        </div>
+        <div class='btn-group'>
+          <button id="downloadbtn" class='btn btn-primary'>Download Image</button>
+          <button id='websharebtn' class='btn btn-native-share'> Share via Apps</button>
+          <button id='copyBtn' class='btn btn-secondary'> Copy to Clipboard</button>
+          <button id="shareXBtn" class='btn btn-x'>
+            <svg width='16' height='16' viewBox='0 0 24 24' fill='currentColor'>
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+            </svg>
+            Post Intent to X
+          </button>
+        </div>
+        <div id='toast' class='toast'></div>
+        </div>
+        <!--Canvas Preview Area -->
+        <div class='preview-area'>
+          <canvas id='cardCanvas'></canvas>
+        </div>
+      </div>
+      <script>
+        const canvas = document.getElementById('cardCanvas');
+        const ctx = canvas.getContext('2d');
+        const thodra = document.getElementById('Thodra');
+        const photoINput = document.getElementById('photoINput');
+        const peru = document.getElementById('peru');
+        const uruttu = document.getElementById('uruttu');
+        const downloadbtn = document.getElementById('downloadbtn');
+        const websharebtn = document.getElementById('websharebtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const shareXBtn = document.getElementById('shareXBtn');
+        const toast = document.getElementById('toast');
+
+        let uploadedImage = null;
+        photoINput.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload= (event) => {
+            const img = new Image();
+            img.onload = () => {
+              uploadedImage = img;
+              render();
+            };
+            img.src = event.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+        [thodra, peru, uruttu].forEach((el) => {
+          el.addEventListener('input', render);
+        });
+        function render() {
+          const mode = thodra.value;
+          const name = peru.value || 'YOUR NAME';
+          const role = uruttu.value || 'ATTENDEE';
+          if (mode === 'naaisangili'){
+            renderIDCard(name,role);
+          } else{
+            renderFrame(name, role);
+          }
+        }
+        function renderIDCard(name, role){
+          canvas.width = 600;
+          canvas.height= 900;
+          const bgGradient = ctx.createLinearGradient(0, 0, 0, 900);
+          bgGradient.addColorStop(0, '#0f172a');
+          bgGradient.addColorStop(0.6, '#1e1b4b');
+          bgGradient.addColorStop(1, '#0284c7');
+          ctx.fillStyle = bgGradient;
+          ctx.fillRect(0, 0, 600, 900);
+          ctx.fillStyle = 'rgba(56,189,248,0.15)';
+          ctx.beginPath();
+          ctx.arc(300, -100, 400, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle='#00f2fe';
+          ctx.font = 'bold 24px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('HACKERHOUSE GOA 2026', 300, 60);
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '14px sans-serif';
+          ctx.fillText('OCTOBER 28-31 • GOA', 300, 85);
+          const avatarX=300;
+          const avatarY= 320;
+          const radius = 150;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(avatarX,avatarY,radius, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.clip();
+          if (uploadedImage){
+            drawCoverImage(uploadedImage, avatarX - radius, avatarY - radius, radius * 2, radius*2);
+
+          } else {
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(avatarX - radius, avatarY - radius, radius *2, radius*2);
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '18px sans-serif';
+            ctx.fillText('Upload Photo', avatarX, avatarY);
+          }
+          ctx.restore();
+          ctx.strokeStyle = '#00f2fe';
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.arc(avatarX,avatarY,radius, 0, Math.PI*2);
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 32px sans-serif';
+          ctx.textAlign = 'center'
+          ctx.fillText(name.toUpperCase(), 300, 590);  
+          ctx.fillStyle = '#ffffff';
+          ctx.font= 'bold 36px sans-serif';
+          ctx.fillText(role.toUpperCase(), 300, 650);
+          ctx.fillStyle = '#0284c7';
+          ctx.fillRect(50, 720,500,100);
+          ctx.fillStyle = '#ffffff';
+          ctx.font='bold 28px sans-serif';
+          ctx.fillText('DELEGATE PASS', 300, 780);
+        }
+        function renderFrame(name, role){
+          canvas.width = 800;
+          canvas.height = 800;
+          if (uploadedImage){
+            drawCoverImage(uploadedImage, 0,0,800,800);
+
+          } else {
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(0,0,800,800);
+            ctx.fillStyle = '#64748b';
+            ctx.font = '24px sans-serif';
+            ctx.textAlign= 'center';
+            ctx.fillText('Upload a Photo to preview frame', 400,400);
+
+          }
+          const grad = ctx.createLinearGradient(0,500,0,800);
+          grad.addColorStop(0,'rgba(15,23,42,0)');
+          grad.addColorStop(0.5,'rgba(15,23,42,0.8)');
+          grad.addColorStop(1,'rgba(15,23,42,0.98)');
+          ctx.fillStyle= grad;
+          ctx.fillRect(0,500,800,300);
+          ctx.fillStyle='#0284c7';
+          ctx.beginPath();
+          if (ctx.roundRect){
+            ctx.roundRect(550,30,220,50,25);
+          } else {
+            ctx.rect(550,30,220,50);
+
+          }
+          ctx.fill();
+          ctx.fillStyle='#ffffff';
+          ctx.font='bold 16px sans-serif';
+          ctx.textAlign='center';
+          ctx.fillText('🌴 HACKERHOUSE GOA 2026', 660,62);
+          ctx.textAlign='left';
+          ctx.fillStyle='#ffffff';
+          ctx.font='bold 40px sans-serif';
+          ctx.fillText(name, 40, 690);
+          ctx.fillStyle='#38bdf8';
+          ctx.font='20px sans-serif';
+          ctx.fillText(`${role} • HACKERHOUSE GOA`, 40, 730);
+          ctx.fillStyle='#00f2fe';
+          ctx.fillRect(0,785,800,15);
+        
+        }
+        function drawCoverImage(img, x,y,w,h){
+          const imgRatio= img.width / img.height;
+          const targetRatio= w / h;
+          let sx, sy, sWidth,sHeight;
+          if (imgRatio>targetRatio){
+            sHeight=img.height;
+            sWidth=img.height*targetRatio;
+            sx=(img.width-sWidth) / 2;
+            sy=0;
+
+          } else { 
+            sWidth=img.width;
+            sHeight=img.width/targetRatio;
+            sx=0;
+            sy=(img.height-sHeight) / 2;
+          }
+          ctx.drawImage(img,sx,sy,sWidth,sHeight,x,y,w,h);
+
+        }
+        downloadbtn.addEventListener('click', () => {
+          const link= document.createElement('a');
+          link.download='HACKERHOUSE GOA-${thodra.value}.png';
+          link.href=canvas.toDataURL('image/png');
+          link.click();
+        })
+        websharebtn.addEventListener('click', async () =>{
+          canvas.toBlob(async(blob)=> {
+            if(!blob) return;
+            const fileName='HH Goa-tech-pass.png';
+            const file= new File([blob], fileName, {type: 'image/png'});
+            if (navigator.canShare && navigator.canShare({files: [file]})){
+              try {
+                await navigator.share({
+                  files: [file],
+                  title: 'HACKERHOUSE Goa Pass',
+                  text: `Excited to join #FrameinGoa 2026 as a ${uruttu.value || 'Delegate'}! 🌴🚀`
+                });
+                showToast('Shared successfully!');
+
+              } catch (err) {
+                if (err.name !== 'AbortError'){
+                  showToast('Sharing failed or cancelled.');
+
+                }
+              }
+            } else {
+              try{
+                await navigator.clipboard.write([
+                  new ClipboardItem({ 'image/png': blob})
+                  ]);
+                  showToast('Web Share unaivalable. Image copies to clipboard instead!');
+
+              } catch(err){
+                showToast('Sharing not supported on this browser. Download image first.');
+                
+              }
+            }
+          }), 'image/png';
+        });
+        copyBtn.addEventListener('click',async () => {
+          try{
+            canvas.toBlob(async (blob)=> {
+              await navigator.clipboard.write([
+                new ClipboardItem({ 'image/png': blob})
+              ]);
+              showToast('Image copied to clipboard! Ready to paste.');
+            });
+          } catch (err) {
+            showToast('Failed to copy. Try downloading the image!');
+          }
+        });
+        shareXBtn.addEventListener('click',()=> {
+          const text = encodeURIComponent(`Excited to be attending #HH Goa 2026 as a ${uruttu.value || 'Delegate'}! See you in Goa! 🌴🚀`);
+          const url=`https://x.com/intent/tweet?text=${text}`;
+          window.open(url, '_blank');
+          showToast('Tip: Use "Copy Image" or "Share" to attach image!');
+
+        });
+        function showToast(msg){
+          toast.textContent=msg;
+          setTimeout(() => {
+            toast.textContent= '';
+          }, 4000);
+        }
+        render();
+      </script>
+   </body>
+</html>
